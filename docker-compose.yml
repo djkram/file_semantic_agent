@@ -1,0 +1,42 @@
+services:
+
+  backend:
+    build: ./backend
+    container_name: semantic-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./data:/data
+    depends_on:
+      - ollama
+      - chroma
+
+  chroma:
+    image: chromadb/chroma
+    container_name: semantic-chroma
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./data/chroma:/chroma
+
+  ollama:
+    image: ollama/ollama
+    container_name: semantic-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+  ollama-init:
+    image: ollama/ollama
+    container_name: semantic-ollama-init
+    depends_on:
+      - ollama
+    volumes:
+      - ollama:/root/.ollama
+      - ./init:/init
+    entrypoint: ["/bin/sh", "/init/init_models.sh"]
+
+volumes:
+  ollama:
